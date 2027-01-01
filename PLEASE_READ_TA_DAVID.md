@@ -10,8 +10,8 @@ Hello TA Dave. This page shows you where everything is, in the order of the ques
 
 1. Open **ER_Diagram_Lecture_Notation.png** in 2_ER_Diagram. It is drawn the way we were taught in Week 3.
 2. Open **Database_Requirements_Document.docx** in 1_Requirements_Document. It explains the design and how I resolved the many-to-many relationships.
-3. Look through **8_Screenshots** from 01 to 18. They follow the order I ran the scripts.
-4. Look at **18_all_tests_pass.png**. It shows nine tests on the trigger, the function and the constraints, and all of them passed.
+3. Look through **8_Screenshots** from 01 to 19. They follow the order I ran the scripts.
+4. Look at **18_all_tests_pass.png**. It shows sixteen tests on the triggers, the function and the constraints, and all of them passed.
 
 ## Where to Find Each Task
 
@@ -37,7 +37,7 @@ Hello TA Dave. This page shows you where everything is, in the order of the ques
 
 **Task 5. Function, view and trigger (15 marks)**
 
-- Open: 05_functions_views_triggers.sql, screenshots 16, 16b and 17
+- Open: 05_functions_views_triggers.sql, screenshots 16 to 19
 - What you will see: The function and the view returning results, and the trigger refusing a duplicate registration
 
 **Task 6. Normalization (15 marks)**
@@ -69,7 +69,8 @@ Run this after script 05. Student 10900002 is already taking CPEN 211 in section
 ## Good to Know
 
 - All the students, lecturers and scores are made up.
-- Some of my screenshots were taken before I tidied the comments in the scripts, so a comment may read differently. The code and the results are the same.
+- This is the corrected version. CHANGELOG.md lists what changed since the first one and why.
+- Screenshots 02, 12, 18 and 19 were taken on PostgreSQL 16 on Linux after the corrections. The others are from my laptop.
 - The things the design does not cover, such as prerequisites and maximum credits, are listed in section 7 of the requirements document.
 
 Thank you for taking the time to go through my work.
