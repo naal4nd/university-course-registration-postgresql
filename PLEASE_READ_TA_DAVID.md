@@ -4,7 +4,7 @@
 
 Name: Buadu Nana Yaw Gyimah. ID: 22459957. Course: CPEN 211, Database System Design.
 
-Hello TA Dave. This page shows you where everything is, in the order of the question paper, so you can mark it without searching through the folders. Each task below has its marks from the question paper, the file to open and what to look for.
+Hello TA Dave. This document shows you where everything is, in the order of the question paper, so you can mark it without searching through the folders. Everything you need to read first is in here. Each task below has its marks from the question paper, the file to open and what to look for.
 
 ## If You Have Ten Minutes
 
@@ -12,6 +12,14 @@ Hello TA Dave. This page shows you where everything is, in the order of the ques
 2. Open **Database_Requirements_Document.docx** in 1_Requirements_Document. It explains the design and how I resolved the many-to-many relationships.
 3. Look through **8_Screenshots** from 01 to 19. They follow the order I ran the scripts.
 4. Look at **18_all_tests_pass.png**. It shows sixteen tests on the triggers, the function and the constraints, and all of them passed.
+
+## What the System Does
+
+It keeps students, lecturers, programmes, courses, registrations and results for a university, in ten tables.
+
+- **No course twice in a semester.** A student can't register for two sections of the same course in one semester, even if two people try it at the same moment.
+- **Every title is stored once.** The 152 registrations point to 15 courses, so a title is corrected in one place.
+- **Grades come from the score.** The grade bands are in their own table and can't overlap.
 
 ## Where to Find Each Task
 
@@ -66,10 +74,23 @@ Run this after script 05. Student 10900002 is already taking CPEN 211 in section
     INSERT INTO course_registration (student_id, offering_id)
     VALUES ('10900002', 17);
 
+## What Changed Since the First Version
+
+The first version passed its own ten tests. I then looked for problems those tests didn't cover. All of these are fixed, and the ten queries still give the same results on the sample data.
+
+- **Two sessions at once:** under REPEATABLE READ, two sessions could register one student for two sections of the same course. The trigger now updates the student row, so the second session is refused. 07_concurrency_test.py checks this at three isolation levels.
+- **Changing a class:** changing the course of a class that already had students could give someone the same course twice. The trigger trg_protect_offering refuses it (tests 11 and 12).
+- **Grade bands:** two bands could overlap, so a score could have two grades. An EXCLUDE constraint stops it (test 13).
+- **Academic years and semesters:** 2025/2099 was accepted, and two semesters could overlap. Both are refused (tests 14 and 15).
+- **Blank names:** a name made of spaces was accepted. It is now refused (test 16).
+- **Query 8:** a course with no results was left out of the list. It now shows with an empty average.
+- **Reports:** the requirements and normalization reports now explain why this rule needs a trigger and not a UNIQUE constraint.
+
+No table, column or relationship was added or removed, so the diagrams are the same.
+
 ## Good to Know
 
 - All the students, lecturers and scores are made up.
-- This is the corrected version. CHANGELOG.md lists what changed since the first one and why.
 - Screenshots 02, 12, 18 and 19 were taken on PostgreSQL 16 on Linux after the corrections. The others are from my laptop.
 - The things the design does not cover, such as prerequisites and maximum credits, are listed in section 7 of the requirements document.
 
