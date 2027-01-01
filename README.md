@@ -2,7 +2,9 @@
 
 A student takes CPEN 211 in section A. Can they also be put in section B? A `UNIQUE` constraint says yes, because those are two different classes. This database says no, even when two people try it at the same moment.
 
-![ER diagram](2_ER_Diagram/ER_Diagram.png)
+![152 course titles becoming 15, and two sessions racing for one student](demo.gif)
+
+**[Watch the project film](https://github.com/naal4nd/hospital-management-postgresql/blob/main/10_Demonstration_Video/Project_Film.mp4)** (2 minutes, with sound). The first 40 seconds are about this database.
 
 > **This is a school project.** I built it for CPEN 211 Database System Design at the University of Ghana, where I study Computer Engineering. All students, lecturers and scores are made up.
 
@@ -14,6 +16,8 @@ It replaces department spreadsheets with one PostgreSQL database for students, p
 - **Transcripts with a GPA.** Two queries give the grades, the GPA for each semester and the running total.
 - **Every fact in one place.** Ten tables in Third Normal Form. Across the sample data a course title would have been typed 152 times in a flat table, and here it is stored 15 times.
 - **It tests itself.** Sixteen checks cover the triggers, the function and the constraints, and they undo whatever they change.
+
+![ER diagram](2_ER_Diagram/ER_Diagram.png)
 
 ![Sixteen tests passing](8_Screenshots/18_all_tests_pass.png)
 
