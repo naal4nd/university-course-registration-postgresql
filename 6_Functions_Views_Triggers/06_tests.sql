@@ -81,6 +81,31 @@ CALL pg_temp.run_test('NOT NULL: student without a last name', 'REJECTED',
 CALL pg_temp.run_test('FOREIGN KEY: programme does not exist', 'REJECTED',
     $q$UPDATE student SET programme_id = 999 WHERE student_id = '10900002'$q$);
 
+-- Lecturer 7 works in Agricultural Engineering, so they can't head department 1.
+CALL pg_temp.run_test('FOREIGN KEY: head from another department', 'REJECTED',
+    $q$UPDATE department SET head_lecturer_id = 7 WHERE department_id = 1$q$);
+
+-- Changing a class that has students could give one of them the same course twice.
+CALL pg_temp.run_test('Trigger: move a class that has students', 'REJECTED',
+    $q$UPDATE course_offering SET course_id = 2 WHERE offering_id = 17$q$);
+
+CALL pg_temp.run_test('Trigger: change only the lecturer of a class', 'ACCEPTED',
+    $q$UPDATE course_offering SET lecturer_id = 1 WHERE offering_id = 17$q$);
+
+CALL pg_temp.run_test('EXCLUDE: grade bands that overlap', 'REJECTED',
+    $q$INSERT INTO grade_scale VALUES ('X', 50.5, 51.5, 1)$q$);
+
+CALL pg_temp.run_test('CHECK: academic year 2025/2099', 'REJECTED',
+    $q$INSERT INTO semester (academic_year, semester_number, start_date, end_date)
+       VALUES ('2025/2099', 2, '2030-01-10', '2030-05-10')$q$);
+
+CALL pg_temp.run_test('EXCLUDE: semesters that overlap', 'REJECTED',
+    $q$INSERT INTO semester (academic_year, semester_number, start_date, end_date)
+       VALUES ('2026/2027', 2, '2026-12-01', '2027-05-10')$q$);
+
+CALL pg_temp.run_test('CHECK: name made of spaces', 'REJECTED',
+    $q$UPDATE student SET first_name = '   ' WHERE student_id = '10900002'$q$);
+
 SELECT test_no, test, expected, actual,
        CASE WHEN expected = actual THEN 'PASS' ELSE 'FAIL' END AS outcome,
        message

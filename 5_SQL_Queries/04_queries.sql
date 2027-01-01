@@ -88,15 +88,17 @@ HAVING COUNT(*) > 3
 ORDER BY s.student_id;
 
 -- Query 8: Average score for each course
+-- LEFT JOIN so a course with no results yet is listed with an empty average and
+-- not left out.
 SELECT c.course_code, c.course_title,
        COUNT(ar.score)         AS results,
        ROUND(AVG(ar.score), 2) AS average_score
 FROM course c
-JOIN course_offering     o  ON o.course_id        = c.course_id
-JOIN course_registration r  ON r.offering_id      = o.offering_id
-JOIN academic_result     ar ON ar.registration_id = r.registration_id
+LEFT JOIN course_offering     o  ON o.course_id        = c.course_id
+LEFT JOIN course_registration r  ON r.offering_id      = o.offering_id
+LEFT JOIN academic_result     ar ON ar.registration_id = r.registration_id
 GROUP BY c.course_id, c.course_code, c.course_title
-ORDER BY average_score DESC;
+ORDER BY average_score DESC NULLS LAST, c.course_code;
 
 -- Query 9: Student with the highest score in each course
 -- The subquery gets the highest score for that course. I didn't use LIMIT 1

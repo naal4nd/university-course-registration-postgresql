@@ -27,14 +27,18 @@ CREATE TABLE lecturer (
     first_name    VARCHAR(50)  NOT NULL,
     last_name     VARCHAR(50)  NOT NULL,
     email         VARCHAR(120) NOT NULL UNIQUE CHECK (email LIKE '%_@_%._%'),
-    department_id INTEGER      NOT NULL REFERENCES department (department_id)
+    department_id INTEGER      NOT NULL REFERENCES department (department_id),
+    UNIQUE (lecturer_id, department_id),   -- the foreign key below needs this
+    CHECK (TRIM(first_name) <> '' AND TRIM(last_name) <> '')
 );
 
 -- Department and lecturer point to each other, so I had to wait until both
--- tables were there before adding this foreign key.
+-- tables were there before adding this foreign key. It uses both columns so that
+-- the head of a department has to be a lecturer from that same department.
 ALTER TABLE department
     ADD CONSTRAINT fk_department_head
-    FOREIGN KEY (head_lecturer_id) REFERENCES lecturer (lecturer_id);
+    FOREIGN KEY (head_lecturer_id, department_id)
+    REFERENCES lecturer (lecturer_id, department_id);
 
 -- Programme
 CREATE TABLE programme (
@@ -57,7 +61,9 @@ CREATE TABLE student (
     level          SMALLINT     NOT NULL CHECK (level IN (100, 200, 300, 400)),
     admission_date DATE         NOT NULL,
     programme_id   INTEGER      NOT NULL REFERENCES programme (programme_id),
-    CHECK (admission_date > date_of_birth)
+    CHECK (admission_date > date_of_birth),
+    -- NOT NULL still lets in a name made of spaces
+    CHECK (TRIM(first_name) <> '' AND TRIM(last_name) <> '')
 );
 
 -- Course
@@ -77,7 +83,11 @@ CREATE TABLE semester (
     start_date      DATE     NOT NULL,
     end_date        DATE     NOT NULL,
     UNIQUE (academic_year, semester_number),
-    CHECK (end_date > start_date)
+    CHECK (end_date > start_date),
+    -- 2025/2026 is a real academic year, 2025/2099 is not
+    CHECK (RIGHT(academic_year, 4)::INTEGER = LEFT(academic_year, 4)::INTEGER + 1),
+    -- Two semesters can't run at the same time
+    CONSTRAINT semester_no_overlap EXCLUDE USING gist (daterange(start_date, end_date, '[]') WITH &&)
 );
 
 -- Course offering
@@ -119,5 +129,8 @@ CREATE TABLE grade_scale (
     min_score   NUMERIC(5, 2) NOT NULL UNIQUE,
     max_score   NUMERIC(5, 2) NOT NULL UNIQUE,
     grade_point NUMERIC(2, 1) NOT NULL CHECK (grade_point BETWEEN 0 AND 4),
-    CHECK (max_score > min_score)
+    CHECK (min_score >= 0 AND max_score <= 100 AND max_score > min_score),
+    -- If two bands overlapped, one score would match both and the course would
+    -- come up twice on a transcript and count twice in the GPA.
+    CONSTRAINT grade_scale_no_overlap EXCLUDE USING gist (numrange(min_score, max_score, '[]') WITH &&)
 );

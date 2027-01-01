@@ -79,8 +79,12 @@ DECLARE
     v_course_code VARCHAR;
 BEGIN
     -- Lock the student first, so if two people register the same student at the
-    -- same time the second one waits for the first.
-    PERFORM 1 FROM student WHERE student_id = NEW.student_id FOR NO KEY UPDATE;
+    -- same time the second one waits for the first. It is an UPDATE that changes
+    -- nothing, and not SELECT ... FOR UPDATE, because of REPEATABLE READ. There the
+    -- second transaction can't see what the first one added, so a plain lock lets
+    -- the duplicate in. After an UPDATE PostgreSQL stops it with a serialization
+    -- error, and the program tries again.
+    UPDATE student SET level = level WHERE student_id = NEW.student_id;
 
     SELECT o.course_id, o.semester_id, c.course_code
     INTO v_course_id, v_semester_id, v_course_code
@@ -112,6 +116,31 @@ CREATE TRIGGER trg_prevent_duplicate_registration
 BEFORE INSERT OR UPDATE OF student_id, offering_id ON course_registration
 FOR EACH ROW
 EXECUTE FUNCTION prevent_duplicate_registration();
+
+-- The same rule from the other side. Nobody is registering here, but changing the
+-- course or semester of a class that already has students could leave one of them
+-- with the same course twice, and the trigger above would never see it.
+CREATE OR REPLACE FUNCTION protect_offering_with_students()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF (NEW.course_id, NEW.semester_id) IS DISTINCT FROM (OLD.course_id, OLD.semester_id)
+       AND EXISTS (SELECT 1 FROM course_registration WHERE offering_id = OLD.offering_id) THEN
+        RAISE EXCEPTION 'Offering % already has students, so its course and semester cannot change',
+            OLD.offering_id
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_protect_offering ON course_offering;
+
+CREATE TRIGGER trg_protect_offering
+BEFORE UPDATE OF course_id, semester_id ON course_offering
+FOR EACH ROW
+EXECUTE FUNCTION protect_offering_with_students();
 
 -- Demonstration: function and view
 SELECT * FROM get_student_courses('10900001');

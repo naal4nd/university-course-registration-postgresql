@@ -1,0 +1,82 @@
+erDiagram
+    course_registration ||--o| academic_result : "registration_id"
+    department ||--o{ course : "department_id"
+    course ||--o{ course_offering : "course_id"
+    lecturer ||--o{ course_offering : "lecturer_id"
+    semester ||--o{ course_offering : "semester_id"
+    course_offering ||--o{ course_registration : "offering_id"
+    student ||--o{ course_registration : "student_id"
+    lecturer |o--o| department : "department_id, head_lecturer_id"
+    department ||--o{ lecturer : "department_id"
+    department ||--o{ programme : "department_id"
+    programme ||--o{ student : "programme_id"
+    academic_result {
+        integer registration_id PK, FK
+        numeric score
+    }
+    course {
+        integer course_id PK
+        character_varying course_code UK
+        character_varying course_title
+        smallint credit_hours
+        integer department_id FK
+    }
+    course_offering {
+        integer offering_id PK
+        integer course_id FK
+        integer semester_id FK
+        character section
+        integer lecturer_id FK
+    }
+    course_registration {
+        integer registration_id PK
+        character_varying student_id FK
+        integer offering_id FK
+        date registered_on
+    }
+    department {
+        integer department_id PK, FK
+        character_varying department_code UK
+        character_varying department_name UK
+        character_varying office_location
+        integer head_lecturer_id FK, UK
+    }
+    grade_scale {
+        character_varying grade PK
+        numeric min_score UK
+        numeric max_score UK
+        numeric grade_point
+    }
+    lecturer {
+        integer lecturer_id PK
+        character_varying staff_number UK
+        character_varying title
+        character_varying first_name
+        character_varying last_name
+        character_varying email UK
+        integer department_id FK
+    }
+    programme {
+        integer programme_id PK
+        character_varying programme_name UK
+        smallint duration_years
+        integer department_id FK
+    }
+    semester {
+        integer semester_id PK
+        character academic_year
+        smallint semester_number
+        date start_date
+        date end_date
+    }
+    student {
+        character_varying student_id PK
+        character_varying first_name
+        character_varying last_name
+        character gender
+        date date_of_birth
+        character_varying email UK
+        smallint level
+        date admission_date
+        integer programme_id FK
+    }
